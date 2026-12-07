@@ -1,0 +1,7 @@
+Clave,Valor,Descripcion
+DIAS_CONSULTA,1,Días de préstamo de los libros de consulta (regla del caso)
+DIAS_GENERAL,7,Días de préstamo de los demás libros (regla del caso)
+MULTA_POR_DIA,5,Pesos por cada día de retraso (monto que fija la biblioteca)
+LIMITE_ATRASOS,3,Libros atrasados que bloquean la cuenta (regla del caso)
+CORREO_RESPONSABLE,tucorreo+responsable@gmail.com,Quién recibe incidencias y el reporte mensual
+FECHA_SIMULADA,2026-11-20,Solo para pruebas: dejar VACÍO en operación real
