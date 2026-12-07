@@ -1,0 +1,8 @@
+# Credenciales de clasp: nunca se suben al repositorio
+.clasp.json
+.clasprc.json
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+node_modules/
