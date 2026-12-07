@@ -1,0 +1,8 @@
+ID_Usuario,Nombre,Correo,Estado,Fecha_Bloqueo,Motivo_Bloqueo
+U001,Ana Torres Ruiz,tucorreo+u001@gmail.com,ACTIVO,,
+U002,Bruno Méndez Lara,tucorreo+u002@gmail.com,ACTIVO,,
+U003,Carla Ibarra Soto,tucorreo+u003@gmail.com,ACTIVO,,
+U004,Diego Navarro Cruz,tucorreo+u004@gmail.com,ACTIVO,,
+U005,Elena Quiroga Paz,tucorreo+u005@gmail.com,ACTIVO,,
+U006,Fernando Ríos Vega,tucorreo+u006@gmail.com,BLOQUEADO,2026-11-01,Bloqueo previo (dato de prueba)
+U007,Gabriela Salas Mora,tucorreo+u007@gmail.com,ACTIVO,,
