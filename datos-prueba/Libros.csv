@@ -1,0 +1,13 @@
+ID_Libro,Titulo,Autor,Categoria
+L001,Diccionario escolar de la lengua española,Editorial Ficticia,CONSULTA
+L002,Enciclopedia de ciencias naturales,Editorial Ficticia,Consulta
+L003,Atlas de México,Editorial Ficticia,de consulta
+L004,Pedro Páramo,Juan Rulfo,GENERAL
+L005,El principito,Antoine de Saint-Exupéry,General
+L006,Don Quijote de la Mancha,Miguel de Cervantes,GENERAL
+L007,Aura,Carlos Fuentes,GENERAL
+L008,Introducción a la programación con Python,Autor Ficticio,GENERAL
+L009,Historia de Villa Esperanza,Autor Ficticio,GENERAL
+L010,Álgebra elemental,Autor Ficticio,GENERAL
+L011,Anuario estadístico municipal 2025,Ayuntamiento de Villa Esperanza,CONSULTA
+L012,Cuentos de la sierra,Autor Ficticio,
