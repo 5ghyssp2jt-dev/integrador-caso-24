@@ -1,0 +1,77 @@
+# Misión 7 · Calidad
+
+## 1. Indicadores antes y después
+
+**Cómo se mide:** una persona hace a mano el proceso con **5 préstamos** de `datos-prueba/` (P001, P004, P006, P007, P008: calcular vencimiento, decidir si toca recordatorio, calcular multa, contar atrasados de U003 y decidir el bloqueo) y otra cronometra con el celular. Después se cronometra el proceso automatizado desde que se pegan las mismas 5 filas hasta que la hoja muestra los resultados. Los errores se cuentan comparando contra la tabla de pruebas de abajo.
+
+> Llenar con lo que **realmente** se midió. Los valores entre paréntesis son solo la referencia de la Misión 2.
+
+| Indicador | Antes (a mano) | Después (automatizado) | Cómo se midió |
+|---|---|---|---|
+| **I1. Tiempo por operación** (minutos por préstamo procesado) | ___ min (referencia ≈ 2 a 4 min) | ___ s (tiempo de «Ejecuciones» en Apps Script ÷ 5) | Cronómetro del celular a mano; duración registrada en *Apps Script → Ejecuciones* |
+| **I2. Errores** (resultados distintos al esperado en 5 préstamos: vencimiento, multa o bloqueo) | ___ de 5 | ___ de 5 (esperado 0) | Comparar contra la columna «Esperado» de la tabla de pruebas |
+| **I3. Propio del caso: recordatorios enviados a tiempo** (préstamos que vencen mañana que recibieron aviso el día anterior) | ___ % (hoy depende de que alguien revise el cuaderno) | ___ % (esperado 100 %) | Préstamos `POR_VENCER` vs. columna `Recordatorio_Enviado` y bandeja de Gmail |
+
+## 2. Proceso manual contra automatizado
+
+| Aspecto | Manual | Con LibroAlDía |
+|---|---|---|
+| Fecha de vencimiento | Se calcula con calendario; error común con libros de consulta | Automática: 1 o 7 días según categoría |
+| Recordatorio | Llamada o mensaje si alguien se acuerda | Correo automático un día antes, una sola vez |
+| Multa | Calculadora; se olvidan días o se cobra distinto | Días de retraso × tarifa de Config, igual para todos |
+| Bloqueo | Revisión ocasional; se presta a quien debe libros | Bloqueo inmediato al tercer atraso y rechazo de nuevos préstamos |
+| Datos con errores | Pasan desapercibidos | Se marcan `ERROR` con su motivo y se avisa al responsable |
+| Reporte mensual | ~4 horas contando a mano | Llega solo el día 1 con CSV |
+| Evidencia | Cuaderno | Hoja Bitacora con fecha y hora de cada acción |
+
+## 3. Pruebas de los requisitos
+
+Datos: `datos-prueba/` con `FECHA_SIMULADA = 2026-11-20` y `MULTA_POR_DIA = 5`. La columna «Obtenido» es el resultado de ejecutar el código con esos datos; **se vuelve a confirmar en Apps Script** y se toma captura de pantalla como evidencia.
+
+| Prueba | Requisito | Datos de entrada | Esperado | Obtenido | Pasa |
+|---|---|---|---|---|---|
+| T1 | RF1 | P002: L001 (CONSULTA), 2026-11-20 | Vence 2026-11-21 | 2026-11-21, `POR_VENCER` | ✅ |
+| T2 | RF1 | P001: L004 (GENERAL), 2026-11-14 | Vence 2026-11-21 | 2026-11-21 | ✅ |
+| T3 | RF1 | P005: L002 «Consulta», P008: L003 «de consulta» | 1 día de plazo | Vencen 11-11 y 11-18 (1 día) | ✅ |
+| T4 | RF1 | P016: L012 sin categoría | 7 días + observación | Vence 2026-11-23, «Libro sin categoría…» | ✅ |
+| T5 | RF2 | P001 y P002 vencen el 21; hoy 20 | 2 recordatorios | 2 correos, `Recordatorio_Enviado = 2026-11-20` | ✅ |
+| T6 | RF2 | Ejecutar el flujo una segunda vez | 0 correos nuevos | 0 correos nuevos | ✅ |
+| T7 | RF3 | P004: vence 11-09, devuelto 11-12 | 3 días, $15 | `DEVUELTO_CON_RETRASO`, 3, $15 | ✅ |
+| T8 | RF3 | P003: vence 11-08, devuelto 11-08 | $0 | `DEVUELTO`, $0 | ✅ |
+| T9 | RF3 | P006 sin devolver, vence 11-12 | Atrasado 8 días, $40 acumulado | `ATRASADO`, 8, $40 | ✅ |
+| T10 | RF4 | U003 con P006, P007, P008 atrasados | `BLOQUEADO` y aviso | `BLOQUEADO`, 2026-11-20, «3 libros atrasados: P006, P007, P008» | ✅ |
+| T11 | RF4 | U005 con 2 atrasados (límite) | Sigue `ACTIVO` | `ACTIVO` | ✅ |
+| T12 | RF5 | P011: U006 bloqueado desde 11-01 | `RECHAZADO` + aviso | `RECHAZADO`, «Usuario bloqueado desde 2026-11-01» | ✅ |
+| T13 | RF5 | P020: U003 pide libro el mismo día de su bloqueo | `RECHAZADO` | `RECHAZADO`; P006–P008 sin cambio | ✅ |
+| T14 | RF6 | Reporte noviembre 2026 | 1.º L001 y L004 (3), 3.º L005 (2); sin ERROR ni RECHAZADO | Igual; total 16 préstamos válidos; correo con CSV | ✅ |
+| T15 | RF6 | Generar el reporte de noviembre dos veces | No se duplican filas en Reportes | Las filas de 2026-11 se reemplazan | ✅ |
+| T16 | RF7 | P012 (U099), P013 (L999), P014 (32/11/2026), P015 (devolución antes) | 4 `ERROR` con motivo; los otros 20 se procesan; 1 correo al responsable | Igual | ✅ |
+| T17 | RF7 | Correo de usuario sin «@» | El flujo no se detiene; observación en la fila | «Recordatorio no enviado: Correo vacío o inválido» | ✅ |
+| T18 | RNF1 | Computadora apagada, día siguiente | Renglón `EJECUCION` en Bitacora entre 7:00 y 8:00 | ___ (captura) | ☐ |
+| T19 | RNF2 | 500 préstamos ficticios | Ejecución < 60 s | ___ s (captura de Ejecuciones) | ☐ |
+| T20 | RNF3 | Buscar correos, «password», «token» en `flujo/*.js` | Ningún dato fijo | Ninguno | ✅ |
+| T21 | RF1 | Préstamo de consulta el 2026-12-31 | Vence 2027-01-01 (cambio de año) | 2027-01-01 | ✅ |
+| T22 | — | `DIAS_CONSULTA = "uno"` en Config | El flujo se detiene con mensaje claro | «Config: «DIAS_CONSULTA» debe ser un número…» | ✅ |
+
+## 4. Revisión de código
+
+**La llena otra persona** (tu pareja o alguien de otro equipo), no tú. Las respuestas de abajo son la autorrevisión previa: el revisor las confirma o las cambia, y lo que encuentre se corrige y se anota con el hash del commit.
+
+| Revisión | Sí / No | Dónde (archivo y línea) | Commit de la corrección |
+|---|---|---|---|
+| Hay lógica repetida en dos o más lugares | No — un solo `enviarCorreo`, una sola `evaluarPrestamo`, fechas en `Utilidades.js` | — | — |
+| Hay archivos o código que no se usan | No — cada función se llama desde un disparador o desde otra función | — | — |
+| Las versiones del archivo coinciden con la ficha del stack | Sí coinciden — `appsscript.json`: V8, America/Mexico_City | `flujo/appsscript.json` | — |
+| Hay páginas web, HTML o archivos de interfaz que el proyecto no pide | No | — | — |
+| Hay contraseñas o datos fijos escritos dentro del código | No — el correo del responsable y las reglas están en Config | — | — |
+| *(Hallazgos del revisor)* | ___ | ___ | ___ |
+
+## 5. Evidencias que se presentan
+
+- Capturas de la hoja `Prestamos` antes y después de ejecutar.
+- Captura de ⏰ *Activadores* con los 3 disparadores.
+- Captura de *Ejecuciones* (duración y que fueron disparadas por «Reloj» y «Editar»).
+- Correos recibidos: recordatorio, bloqueo, rechazo, incidencias y reporte mensual con CSV.
+- Hoja `Bitacora` con las ejecuciones automáticas de días distintos.
+- Historial de commits de cada integrante y tablero de GitHub Projects con los 3 sprints.
+- Video de 2 minutos (liga en el README).
