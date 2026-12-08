@@ -33,7 +33,7 @@ Nadie tiene que presionar nada: los disparadores de Apps Script lo hacen solos a
 | [5-herramientas.md](5-herramientas.md) | Matriz de decisión, ficha del stack y decisiones |
 | [6-flujo.md](6-flujo.md) | Diagrama del flujo, configuración e instalación |
 | [7-calidad.md](7-calidad.md) | Indicadores, pruebas y revisión de código |
-| [flujo/](flujo/) | Código exportado con clasp y `appsscript.json` (versiones) |
+| [flujo/](flujo/) | Código del proyecto de Apps Script y `appsscript.json` (versiones) |
 | [datos-prueba/](datos-prueba/) | Datos ficticios para cargar en Google Sheets |
 
 **Tablero:** GitHub Projects con 3 sprints (Revisión 1, Revisión 2 y Entrega).
