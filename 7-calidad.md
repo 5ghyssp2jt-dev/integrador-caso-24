@@ -8,9 +8,9 @@
 
 | Indicador | Antes (a mano) | Después (automatizado) | Cómo se midió |
 |---|---|---|---|
-| **I1. Tiempo por operación** (minutos por préstamo procesado) | ___ min (referencia ≈ 2 a 4 min) | ___ s (tiempo de «Ejecuciones» en Apps Script ÷ 5) | Cronómetro del celular a mano; duración registrada en *Apps Script → Ejecuciones* |
-| **I2. Errores** (resultados distintos al esperado en 5 préstamos: vencimiento, multa o bloqueo) | ___ de 5 | ___ de 5 (esperado 0) | Comparar contra la columna «Esperado» de la tabla de pruebas |
-| **I3. Propio del caso: recordatorios enviados a tiempo** (préstamos que vencen mañana que recibieron aviso el día anterior) | ___ % (hoy depende de que alguien revise el cuaderno) | ___ % (esperado 100 %) | Préstamos `POR_VENCER` vs. columna `Recordatorio_Enviado` y bandeja de Gmail |
+| **I1. Tiempo por operación** (tiempo por préstamo procesado) | ___ min (referencia ≈ 2 a 4 min) | **0.22 s** (5.234 s para 24 préstamos, ejecución del 7 dic 2026) | Cronómetro del celular a mano; duración registrada en *Apps Script → Ejecuciones* |
+| **I2. Errores** (resultados distintos al esperado en 5 préstamos: vencimiento, multa o bloqueo) | ___ de 5 | **0 de 5** | Comparar contra la columna «Esperado» de la tabla de pruebas |
+| **I3. Propio del caso: recordatorios enviados a tiempo** (préstamos que vencen mañana que recibieron aviso el día anterior) | ___ % (hoy depende de que alguien revise el cuaderno) | **100 %** (2 de 2 préstamos que vencían al día siguiente) | Préstamos `POR_VENCER` vs. columna `Recordatorio_Enviado` y bandeja de Gmail |
 
 ## 2. Proceso manual contra automatizado
 
@@ -26,7 +26,7 @@
 
 ## 3. Pruebas de los requisitos
 
-Datos: `datos-prueba/` con `FECHA_SIMULADA = 2026-11-20` y `MULTA_POR_DIA = 5`. La columna «Obtenido» es el resultado de ejecutar el código con esos datos; **se vuelve a confirmar en Apps Script** y se toma captura de pantalla como evidencia.
+Datos: `datos-prueba/` con `FECHA_SIMULADA = 2026-11-20` y `MULTA_POR_DIA = 5`. La columna «Obtenido» es el resultado de la **ejecución real en Apps Script del 7 de diciembre de 2026** (hoja *Biblioteca Municipal – LibroAlDía*). Las pruebas marcadas con † (T17, T21 y T22) se corrieron en la simulación local del código, porque modifican datos o configuración.
 
 | Prueba | Requisito | Datos de entrada | Esperado | Obtenido | Pasa |
 |---|---|---|---|---|---|
@@ -46,12 +46,12 @@ Datos: `datos-prueba/` con `FECHA_SIMULADA = 2026-11-20` y `MULTA_POR_DIA = 5`. 
 | T14 | RF6 | Reporte noviembre 2026 | 1.º L001 y L004 (3), 3.º L005 (2); sin ERROR ni RECHAZADO | Igual; total 16 préstamos válidos; correo con CSV | ✅ |
 | T15 | RF6 | Generar el reporte de noviembre dos veces | No se duplican filas en Reportes | Las filas de 2026-11 se reemplazan | ✅ |
 | T16 | RF7 | P012 (U099), P013 (L999), P014 (32/11/2026), P015 (devolución antes) | 4 `ERROR` con motivo; los otros 20 se procesan; 1 correo al responsable | Igual | ✅ |
-| T17 | RF7 | Correo de usuario sin «@» | El flujo no se detiene; observación en la fila | «Recordatorio no enviado: Correo vacío o inválido» | ✅ |
+| T17 † | RF7 | Correo de usuario sin «@» | El flujo no se detiene; observación en la fila | «Recordatorio no enviado: Correo vacío o inválido» | ✅ |
 | T18 | RNF1 | Computadora apagada, día siguiente | Renglón `EJECUCION` en Bitacora entre 7:00 y 8:00 | ___ (captura) | ☐ |
 | T19 | RNF2 | 500 préstamos ficticios | Ejecución < 60 s | ___ s (captura de Ejecuciones) | ☐ |
 | T20 | RNF3 | Buscar correos, «password», «token» en `flujo/*.js` | Ningún dato fijo | Ninguno | ✅ |
-| T21 | RF1 | Préstamo de consulta el 2026-12-31 | Vence 2027-01-01 (cambio de año) | 2027-01-01 | ✅ |
-| T22 | — | `DIAS_CONSULTA = "uno"` en Config | El flujo se detiene con mensaje claro | «Config: «DIAS_CONSULTA» debe ser un número…» | ✅ |
+| T21 † | RF1 | Préstamo de consulta el 2026-12-31 | Vence 2027-01-01 (cambio de año) | 2027-01-01 | ✅ |
+| T22 † | — | `DIAS_CONSULTA = "uno"` en Config | El flujo se detiene con mensaje claro | «Config: «DIAS_CONSULTA» debe ser un número…» | ✅ |
 
 ## 4. Revisión de código
 
