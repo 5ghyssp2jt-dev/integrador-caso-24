@@ -9,7 +9,7 @@ Las tres salen del catálogo validado de la práctica (revisado en noviembre de 
 | Qué es | Plataforma de Google para programar en JavaScript sobre Sheets, Gmail, Drive | Herramienta sin código de escenarios con módulos | Herramienta de flujos con nodos (sin código + nodos de código) |
 | Corre en la nube | Sí, en servidores de Google | Sí | Sí |
 | Lo que da gratis | 100 destinatarios de correo al día, 6 min por ejecución, 90 min diarios de disparadores | 1,000 créditos al mes (cada paso gasta uno), 2 escenarios activos, horario mínimo cada 15 min | 14 días y 1,000 ejecuciones; después es de paga |
-| Cómo llega a GitHub | `clasp pull` baja el código y se sube con git | Exportar el *blueprint* (JSON) | Descargar el flujo (JSON) |
+| Cómo llega a GitHub | Se copia el código del editor a la carpeta `flujo/` (o con `clasp pull`) | Exportar el *blueprint* (JSON) | Descargar el flujo (JSON) |
 
 ## 2. Matriz de decisión
 
@@ -49,15 +49,13 @@ Gana con 73 de 75 puntos. Además es la que el catálogo marca como útil para e
 | Google Sheets | Servicio o API | Servicio en la nube sin número de versión pública (se documenta el nombre del archivo y su zona horaria) | Base de datos: hojas Config, Libros, Usuarios, Prestamos, Reportes y Bitacora | Excel en OneDrive: requiere Power Automate y cuenta institucional |
 | MailApp (Gmail) | Servicio o API | Servicio integrado de Apps Script, sin versión | Envía recordatorios, avisos de bloqueo y rechazo, incidencias y reporte mensual | Bot de Telegram: los usuarios de la biblioteca no necesariamente tienen Telegram; el correo sí |
 | Disparadores de Apps Script (ScriptApp) | Servicio o API | Servicio integrado, sin versión | Disparan el flujo: al editar la hoja, diario 7:00 y mensual día 1 | Google Forms como disparador: agrega una pieza más sin necesidad, el personal ya captura en la hoja |
-| clasp | Librería | Anotar la salida de `clasp --version`: `_____` | Baja el código del proyecto de Apps Script (`clasp pull`) para subirlo a GitHub | Copiar y pegar el código a mano: se pierde el control de cambios |
-| Node.js | Lenguaje de programación | Anotar la salida de `node -v`: `_____` | Solo sirve para instalar y ejecutar clasp en la computadora; el flujo **no** lo usa | Ninguna: clasp lo requiere |
-| GitHub (con Git) | Servicio o API | Anotar la salida de `git --version`: `_____` | Repositorio, tablero de 3 sprints, issues y respaldo del código exportado | GitLab: el docente revisa en GitHub |
+| GitHub | Servicio o API | Servicio web sin número de versión pública (los archivos se suben desde la página, sin Git local) | Repositorio, tablero de 3 sprints, issues y respaldo del código | GitLab: el docente revisa en GitHub. clasp: no fue necesario, el código se copió del editor de Apps Script |
 | Markdown | Formato de datos | — | Todos los archivos `.md` del repositorio (README y misiones) | Documento de Word: el docente pide que todo viva en GitHub |
 | JSON | Formato de datos | — | `appsscript.json`: manifiesto con zona horaria y versión del entorno | — |
 | CSV | Formato de datos | — | Datos de prueba para importar a Sheets y adjunto del reporte mensual | XLSX: CSV se abre en cualquier programa y se revisa en GitHub |
-| Mermaid | Formato de datos | Escribir un bloque ` ```mermaid ` con la palabra `info` en GitHub y anotar la versión que muestra: `_____` | Diagramas de casos de uso, clases y flujo | Imágenes de draw.io: no se pueden revisar línea por línea en GitHub |
+| Mermaid | Formato de datos | **v12.3.0** (la que usa GitHub; comprobada con un bloque ` ```mermaid ` que contiene la palabra `info`) | Diagramas de casos de uso, clases y flujo | Imágenes de draw.io: no se pueden revisar línea por línea en GitHub |
 
-> **Cómo se comprueban las versiones (no se copian de internet):** en la terminal `node -v`, `clasp --version` y `git --version`; en el editor de Apps Script, ⚙️ **Configuración del proyecto** muestra que usa el entorno V8 y la zona horaria; el archivo `flujo/appsscript.json` lo deja fijado en el repositorio.
+> **Cómo se comprobaron las versiones (no se copiaron de internet):** en el editor de Apps Script, ⚙️ **Configuración del proyecto** muestra que usa el entorno V8 y la zona horaria de Ciudad de México, y el archivo `flujo/appsscript.json` lo deja fijado en el repositorio. La versión de Mermaid se obtuvo escribiendo un bloque `info` en GitHub (7 de diciembre de 2026).
 
 ## 5. Decisiones de diseño
 
@@ -69,8 +67,8 @@ Gana con 73 de 75 puntos. Además es la que el catálogo marca como útil para e
 
 ## 6. Reglas de construcción que respeta el proyecto
 
-- **Un solo lenguaje** (JavaScript). Node.js solo se usa en la computadora para clasp.
+- **Un solo lenguaje** (JavaScript). No se instala nada en la computadora: todo corre en Google y se guarda en GitHub.
 - **Versiones fijadas** en `flujo/appsscript.json` y anotadas en la ficha.
 - **Sin lógica repetida:** un solo lugar para enviar correos (`enviarCorreo`), para fechas (`aFechaTexto`, `sumarDias`, `diasEntre`) y para las reglas (`evaluarPrestamo`).
 - **Sin páginas web ni HTML:** entrada por hoja de cálculo, salida por correo y hoja.
-- **Sin contraseñas en el código:** Apps Script usa la autorización de la cuenta de Google; `.clasp.json` y `.clasprc.json` están en `.gitignore`.
+- **Sin contraseñas en el código:** Apps Script usa la autorización de la cuenta de Google; `.gitignore` evita subir credenciales si en el futuro se usa clasp.
