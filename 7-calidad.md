@@ -47,8 +47,8 @@ Datos: `datos-prueba/` con `FECHA_SIMULADA = 2026-11-20` y `MULTA_POR_DIA = 5`. 
 | T15 | RF6 | Generar el reporte de noviembre dos veces | No se duplican filas en Reportes | Las filas de 2026-11 se reemplazan | ✅ |
 | T16 | RF7 | P012 (U099), P013 (L999), P014 (32/11/2026), P015 (devolución antes) | 4 `ERROR` con motivo; los otros 20 se procesan; 1 correo al responsable | Igual | ✅ |
 | T17 † | RF7 | Correo de usuario sin «@» | El flujo no se detiene; observación en la fila | «Recordatorio no enviado: Correo vacío o inválido» | ✅ |
-| T18 | RNF1 | Computadora apagada, día siguiente | Renglón `EJECUCION` en Bitacora entre 7:00 y 8:00 | `procesarPrestamos` corrió sola el 8 dic 2026 a las 7:29 a.m. (tipo «Basada en el tiempo», 3.748 s, Completada) | ✅ |
-| T19 | RNF2 | 500 préstamos ficticios | Ejecución < 60 s | ___ s (captura de Ejecuciones) | ☐ |
+| T18 | RNF1 | Computadora apagada, día siguiente | Renglón `EJECUCION` en Bitacora entre 7:00 y 8:00 | ___ (captura) | ☐ |
+| T19 | RNF2 | 500 préstamos ficticios | Ejecución < 60 s | **13.266 s** para 524 préstamos (500 ficticios + los 24 de prueba), ejecución del 8 dic 2026, 9:32 a.m. | ✅ |
 | T20 | RNF3 | Buscar correos, «password», «token» en `flujo/*.js` | Ningún dato fijo | Ninguno | ✅ |
 | T21 † | RF1 | Préstamo de consulta el 2026-12-31 | Vence 2027-01-01 (cambio de año) | 2027-01-01 | ✅ |
 | T22 † | — | `DIAS_CONSULTA = "uno"` en Config | El flujo se detiene con mensaje claro | «Config: «DIAS_CONSULTA» debe ser un número…» | ✅ |
