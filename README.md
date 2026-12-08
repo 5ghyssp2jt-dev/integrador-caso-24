@@ -35,5 +35,6 @@ Nadie tiene que presionar nada: los disparadores de Apps Script lo hacen solos a
 | [7-calidad.md](7-calidad.md) | Indicadores, pruebas y revisión de código |
 | [flujo/](flujo/) | Código del proyecto de Apps Script y `appsscript.json` (versiones) |
 | [datos-prueba/](datos-prueba/) | Datos ficticios para cargar en Google Sheets |
+| [evidencias/](evidencias/) | Capturas de la ejecución real en Apps Script (7 dic 2026) |
 
-**Tablero:** GitHub Projects con 3 sprints (Revisión 1, Revisión 2 y Entrega).
+**Tablero:** [GitHub Projects](https://github.com/users/5ghyssp2jt-dev/projects/2) con 3 sprints (Revisión 1, Revisión 2 y Entrega).
