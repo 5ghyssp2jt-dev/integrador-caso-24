@@ -9,7 +9,7 @@
 | Yadira Martínez Pérez | Análisis, construcción del flujo y pruebas |
 | *(compañero/a, si aplica)* | *(rol)* |
 
-🎥 **Video de 2 minutos:** [pegar aquí la liga del video](#)
+🎥 **Video de 2 minutos:** [Ver video en Google Drive](https://drive.google.com/file/d/1uosj2-7uxj1uZz_29UGs5fSE55G5NPIy/view?usp=sharing)
 
 ## Qué hace
 
