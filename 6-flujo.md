@@ -16,7 +16,7 @@ flowchart LR
     AS --> GM
     GM --> USU["👤 Usuarios<br/>recordatorio · bloqueo · rechazo"]
     GM --> RES["👤 Responsable<br/>incidencias · reporte mensual"]
-    AS -. "clasp pull + git push" .-> GH["GitHub<br/>integrador-caso-24/flujo"]
+    AS -. "copia del código" .-> GH["GitHub<br/>integrador-caso-24/flujo"]
 ```
 
 ## 2. Diagrama del flujo
@@ -126,21 +126,11 @@ En Apps Script **todos los archivos comparten el mismo espacio**: una función d
 2. **Borra el valor de `FECHA_SIMULADA`** para que use la fecha real.
 3. Desde ahora, capturar una fila en `Prestamos` o llenar una `Fecha_Devolucion` dispara el proceso en segundos. Cierra la computadora: los disparadores diario y mensual siguen funcionando.
 
-### E. Subir el código a GitHub con clasp
+### E. Mantener el código igual en Apps Script y en GitHub
 
-```bash
-npm install -g @google/clasp        # requiere Node.js
-clasp --version                      # anota la versión en la ficha del stack
-clasp login                          # abre el navegador para autorizar
-# Activa la API: https://script.google.com/home/usersettings → Google Apps Script API: Activado
-git clone https://github.com/TU_USUARIO/integrador-caso-24.git
-cd integrador-caso-24
-clasp clone ID_DEL_SCRIPT --rootDir flujo   # el ID está en ⚙️ Configuración del proyecto
-clasp pull                                   # baja la versión que está corriendo
-git add flujo && git commit -m "Exporta flujo desde Apps Script" && git push
-```
+Los archivos de `flujo/` son exactamente los que corren en Apps Script (el editor les pone `.gs`; en GitHub se guardan como `.js`). **Cada vez que cambies algo en el editor**, abre el archivo en GitHub → lápiz ✏️ → pega la versión nueva → *Commit changes*, para que el repositorio tenga siempre la versión que corre.
 
-`.clasp.json` (guarda el ID del script) queda fuera del repositorio gracias a `.gitignore`. **Cada vez que cambies algo en el editor, repite `clasp pull` + commit**, para que GitHub tenga siempre la versión que corre.
+> Alternativa: la herramienta oficial **clasp** (`clasp pull`) baja el código automáticamente; no se usó porque requiere instalar Node.js y no era necesaria para 6 archivos.
 
 ## 6. Prueba de funcionamiento con los datos del docente
 
@@ -176,4 +166,4 @@ git add flujo && git commit -m "Exporta flujo desde Apps Script" && git push
 | 0:45–1:15 | La hoja se llena sola: categoría, vencimiento, estados; zoom a P002 (consulta, 1 día), P004 (multa $15) y filas `ERROR` | «El libro de consulta vence en 1 día y el general en 7. Esta devolución llegó 3 días tarde: $15. Estas filas traían errores y el flujo siguió.» |
 | 1:15–1:35 | Hoja `Usuarios` (U003 bloqueado) y Gmail: recordatorio, bloqueo, rechazo, incidencias | «Carla acumuló 3 libros atrasados y su cuenta se bloqueó; su nuevo préstamo se rechazó. Los usuarios reciben el recordatorio un día antes.» |
 | 1:35–1:55 | Hoja `Reportes` y correo del reporte con CSV | «El día 1 el responsable recibe los libros más solicitados del mes.» |
-| 1:55–2:00 | Carpeta `flujo/` en GitHub | «Todo el código está exportado con clasp en GitHub. Gracias.» |
+| 1:55–2:00 | Carpeta `flujo/` en GitHub | «Todo el código y la documentación están en GitHub. Gracias.» |
