@@ -45,9 +45,17 @@ function ejecutarProcesamiento() {
     multaAtrasos: 0, bloqueados: [], rechazados: 0, errores: 0 };
   const eventos = [];
 
-  // Pasos 3, 4, 5, 7 y 8: evaluar cada préstamo
+  // Pasos 3, 4, 5, 7 y 8: evaluar cada préstamo (un ID repetido se marca como error)
+  const idsVistos = {};
   tablaPrestamos.filas.forEach(function (p) {
     if (filaVacia(p)) { limpiarCalculados(p); return; }
+    const id = normalizarId(p.ID_Prestamo);
+    if (id && idsVistos[id]) {
+      Object.assign(p, { Categoria: '', Fecha_Vencimiento: '', Estado: ESTADOS.ERROR, Dias_Retraso: '', Multa: '',
+        Observaciones: 'ID_Prestamo duplicado («' + p.ID_Prestamo + '» ya está registrado)' });
+      return;
+    }
+    if (id) idsVistos[id] = true;
     Object.assign(p, evaluarPrestamo(p, libros, usuarios, hoy, cfg));
   });
 
@@ -71,7 +79,8 @@ function ejecutarProcesamiento() {
   // Un usuario recién bloqueado no puede quedarse con préstamos registrados desde hoy
   if (resumen.bloqueados.length) {
     tablaPrestamos.filas.forEach(function (p) {
-      if (!filaVacia(p) && resumen.bloqueados.indexOf(normalizarId(p.ID_Usuario)) !== -1) {
+      if (!filaVacia(p) && p.Estado !== ESTADOS.ERROR &&
+          resumen.bloqueados.indexOf(normalizarId(p.ID_Usuario)) !== -1) {
         Object.assign(p, evaluarPrestamo(p, libros, usuarios, hoy, cfg));
       }
     });
@@ -109,10 +118,15 @@ function ejecutarProcesamiento() {
     if (p.Estado === ESTADOS.RECHAZADO) {
       resumen.rechazados++;
       if (!yaAvisado) {
-        enviarCorreo(usuario.Correo, 'Préstamo no autorizado: cuenta bloqueada', textoRechazo(usuario, libro, p));
-        p.Aviso_Enviado = marca;
+        const r = enviarCorreo(usuario.Correo, 'Préstamo no autorizado: cuenta bloqueada', textoRechazo(usuario, libro, p));
         incidencias.rechazos.push(p.ID_Prestamo + ' (' + p.ID_Usuario + ')');
-        eventos.push({ tipo: 'RECHAZO', detalle: p.ID_Prestamo + ' · usuario bloqueado ' + p.ID_Usuario });
+        if (r.ok) {
+          p.Aviso_Enviado = marca; // solo se marca como avisado si el correo sí salió
+          eventos.push({ tipo: 'RECHAZO', detalle: p.ID_Prestamo + ' · usuario bloqueado ' + p.ID_Usuario });
+        } else {
+          p.Observaciones = unir(p.Observaciones, 'Aviso de rechazo no enviado: ' + r.error);
+          eventos.push({ tipo: 'ERROR_CORREO', detalle: p.ID_Prestamo + ' · ' + r.error });
+        }
       }
     }
     if (p.Estado === ESTADOS.ERROR) {
@@ -160,6 +174,7 @@ function evaluarPrestamo(p, libros, usuarios, hoy, cfg) {
   if (!fPrestamo) errores.push('Fecha de préstamo vacía o inválida («' + p.Fecha_Prestamo + '»)');
   if (fDevolucion === null) errores.push('Fecha de devolución inválida («' + p.Fecha_Devolucion + '»)');
   if (fPrestamo && fPrestamo > hoy) errores.push('La fecha de préstamo es posterior a hoy');
+  if (fDevolucion && fDevolucion > hoy) errores.push('La fecha de devolución es posterior a hoy');
   if (fPrestamo && fDevolucion && fDevolucion < fPrestamo) errores.push('La devolución es anterior al préstamo');
   if (errores.length) {
     return { Categoria: '', Fecha_Vencimiento: '', Estado: ESTADOS.ERROR, Dias_Retraso: '', Multa: '',
