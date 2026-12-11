@@ -26,7 +26,7 @@
 
 ## 3. Pruebas de los requisitos
 
-Datos: `datos-prueba/` con `FECHA_SIMULADA = 2026-11-20` y `MULTA_POR_DIA = 5`. La columna «Obtenido» es el resultado de la **ejecución real en Apps Script del 7 de diciembre de 2026** (hoja *Biblioteca Municipal – LibroAlDía*). Las pruebas marcadas con † (T17, T21 y T22) se corrieron en la simulación local del código, porque modifican datos o configuración.
+Datos: `datos-prueba/` con `FECHA_SIMULADA = 2026-11-20` y `MULTA_POR_DIA = 5`. La columna «Obtenido» es el resultado de la **ejecución real en Apps Script del 7 de diciembre de 2026** (hoja *Biblioteca Municipal – LibroAlDía*). Las pruebas marcadas con † (T17, T21 a T25) se corrieron en la simulación local del código, porque modifican datos o configuración.
 
 | Prueba | Requisito | Datos de entrada | Esperado | Obtenido | Pasa |
 |---|---|---|---|---|---|
@@ -52,10 +52,13 @@ Datos: `datos-prueba/` con `FECHA_SIMULADA = 2026-11-20` y `MULTA_POR_DIA = 5`. 
 | T20 | RNF3 | Buscar correos, «password», «token» en `flujo/*.js` | Ningún dato fijo | Ninguno | ✅ |
 | T21 † | RF1 | Préstamo de consulta el 2026-12-31 | Vence 2027-01-01 (cambio de año) | 2027-01-01 | ✅ |
 | T22 † | — | `DIAS_CONSULTA = "uno"` en Config | El flujo se detiene con mensaje claro | «Config: «DIAS_CONSULTA» debe ser un número…» | ✅ |
+| T23 † | RF7 | P001 registrado dos veces | El 1.º se procesa; el 2.º `ERROR` | 2.º `ERROR`, «ID_Prestamo duplicado («P001» ya está registrado)» | ✅ |
+| T24 † | RF7 | Devolución 2026-11-25 con hoy = 2026-11-20 | `ERROR` | `ERROR`, «La fecha de devolución es posterior a hoy» | ✅ |
+| T25 † | RF5 | Rechazo a un usuario cuyo correo falla | `RECHAZADO` sin marcar `Aviso_Enviado`; se reintenta | `Aviso_Enviado` vacío, «Aviso de rechazo no enviado: …»; en la 2.ª ejecución lo vuelve a intentar | ✅ |
 
 ## 4. Revisión de código
 
-**La llena otra persona** (tu pareja o alguien de otro equipo), no tú. Las respuestas de abajo son la autorrevisión previa: el revisor las confirma o las cambia, y lo que encuentre se corrige y se anota con el hash del commit.
+**Revisor:** Diego Rosas (Juan Diego Rosas Vázquez), de otro equipo, el 9 de diciembre de 2026. Su reporte se publicó en el grupo de la materia: *Reporte de revisión LibroAlDía*. **Dictamen: APROBADO CON OBSERVACIONES.** Confirmó la tabla de abajo y encontró 2 observaciones, que ya se corrigieron en Apps Script y en GitHub.
 
 | Revisión | Sí / No | Dónde (archivo y línea) | Commit de la corrección |
 |---|---|---|---|
@@ -64,6 +67,10 @@ Datos: `datos-prueba/` con `FECHA_SIMULADA = 2026-11-20` y `MULTA_POR_DIA = 5`. 
 | Las versiones del archivo coinciden con la ficha del stack | Sí coinciden — `appsscript.json`: V8, America/Mexico_City | `flujo/appsscript.json` | — |
 | Hay páginas web, HTML o archivos de interfaz que el proyecto no pide | No | — | — |
 | Hay contraseñas o datos fijos escritos dentro del código | No — el correo del responsable y las reglas están en Config | — | — |
+| **Observación 01.** Faltaba validar ID de préstamo duplicado y fecha de devolución posterior a hoy | Sí → corregido: el ID repetido y la devolución futura quedan como `ERROR` con su motivo | `flujo/Procesamiento.js`, `ejecutarProcesamiento` (evaluación) y `evaluarPrestamo` (validaciones) | [`5f4f4c8`](https://github.com/5ghyssp2jt-dev/integrador-caso-24/commit/5f4f4c83dc63a51d37696be349f8df92e06f83d1) |
+| **Observación 02.** El aviso de rechazo se marcaba como enviado aunque el correo fallara | Sí → corregido: `Aviso_Enviado` solo se llena si el correo salió; si falla queda la observación, un `ERROR_CORREO` en Bitacora y se reintenta en la siguiente ejecución | `flujo/Procesamiento.js`, bloque `RECHAZADO` | [`5f4f4c8`](https://github.com/5ghyssp2jt-dev/integrador-caso-24/commit/5f4f4c83dc63a51d37696be349f8df92e06f83d1) |
+
+La observación «Interfaz y experiencia de usuario: mejorable» no se cambió a propósito: el proyecto **no pide** páginas ni interfaces (ver la fila de HTML de arriba). La biblioteca trabaja directo en Google Sheets y recibe correos.
 | *(Hallazgos del revisor)* | ___ | ___ | ___ |
 
 ## 5. Evidencias que se presentan
