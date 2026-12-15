@@ -8,7 +8,7 @@
 
 | Indicador | Antes (a mano) | Después (automatizado) | Cómo se midió |
 |---|---|---|---|
-| **I1. Tiempo por operación** (tiempo por préstamo procesado) | ___ min (referencia ≈ 2 a 4 min) | **0.22 s** (5.234 s para 24 préstamos, ejecución del 7 dic 2026) | Cronómetro del celular a mano; duración registrada en *Apps Script → Ejecuciones* |
+| **I1. Tiempo por operación** (tiempo por préstamo procesado) | ___ min (referencia ≈ 2 a 4 min) | **0.22 s en promedio** por préstamo (5.234 s para los 24 préstamos de una ejecución, 7 dic 2026; es el promedio, no el tiempo de un préstamo aislado) | Cronómetro del celular a mano; duración registrada en *Apps Script → Ejecuciones* |
 | **I2. Errores** (resultados distintos al esperado en 5 préstamos: vencimiento, multa o bloqueo) | ___ de 5 | **0 de 5** | Comparar contra la columna «Esperado» de la tabla de pruebas |
 | **I3. Propio del caso: recordatorios enviados a tiempo** (préstamos que vencen mañana que recibieron aviso el día anterior) | ___ % (hoy depende de que alguien revise el cuaderno) | **100 %** (2 de 2 préstamos que vencían al día siguiente) | Préstamos `POR_VENCER` vs. columna `Recordatorio_Enviado` y bandeja de Gmail |
 
@@ -26,7 +26,7 @@
 
 ## 3. Pruebas de los requisitos
 
-Datos: `datos-prueba/` con `FECHA_SIMULADA = 2026-11-20` y `MULTA_POR_DIA = 5`. La columna «Obtenido» es el resultado de la **ejecución real en Apps Script del 7 de diciembre de 2026** (hoja *Biblioteca Municipal – LibroAlDía*). Las pruebas marcadas con † (T17, T21 a T25) se corrieron en la simulación local del código, porque modifican datos o configuración.
+Datos: `datos-prueba/` con `FECHA_SIMULADA = 2026-11-20` y `MULTA_POR_DIA = 5`. La columna «Obtenido» es el resultado de la **ejecución real en Apps Script del 7 de diciembre de 2026** (hoja *Biblioteca Municipal – LibroAlDía*). Las pruebas marcadas con † (T17 y T21 a T29) se corrieron en la simulación local del código, porque modifican datos o configuración.
 
 | Prueba | Requisito | Datos de entrada | Esperado | Obtenido | Pasa |
 |---|---|---|---|---|---|
@@ -55,6 +55,11 @@ Datos: `datos-prueba/` con `FECHA_SIMULADA = 2026-11-20` y `MULTA_POR_DIA = 5`. 
 | T23 † | RF7 | P001 registrado dos veces | El 1.º se procesa; el 2.º `ERROR` | 2.º `ERROR`, «ID_Prestamo duplicado («P001» ya está registrado)» | ✅ |
 | T24 † | RF7 | Devolución 2026-11-25 con hoy = 2026-11-20 | `ERROR` | `ERROR`, «La fecha de devolución es posterior a hoy» | ✅ |
 | T25 † | RF5 | Rechazo a un usuario cuyo correo falla | `RECHAZADO` sin marcar `Aviso_Enviado`; se reintenta | `Aviso_Enviado` vacío, «Aviso de rechazo no enviado: …»; en la 2.ª ejecución lo vuelve a intentar | ✅ |
+| T26 † | RF8 | U003 (bloqueado por P006, P007, P008) devuelve los tres | `ACTIVO`, correo de reactivación y `DESBLOQUEO` en Bitacora | `ACTIVO`, «Desbloqueado el 2026-11-20: devolvió sus libros atrasados», correo enviado; P006 queda `DEVUELTO_CON_RETRASO` con su multa | ✅ |
+| T27 † | RF8 | U006 con bloqueo manual y sin atrasos | Sigue `BLOQUEADO` | `BLOQUEADO` (motivo «Bloqueo previo») | ✅ |
+| T28 † | RF6 | Generar el reporte de noviembre dos veces | 1 solo correo; la hoja se actualiza | 1 correo; Bitacora: «hoja actualizada; el correo de este periodo ya se había enviado» | ✅ |
+| T29 † | — | `DIAS_CONSULTA = 0` y `1.5` en Config | El flujo se detiene con mensaje claro | «Config: «DIAS_CONSULTA» debe ser un número entero mayor o igual a 1» | ✅ |
+| T30 | RNF1 | 7 días sin abrir Apps Script (8 al 14 dic 2026) | Una ejecución automática diaria | 7 ejecuciones «Basada en el tiempo», todas Completada (`evidencias/08-ejecuciones-automaticas.png`) | ✅ |
 
 ## 4. Revisión de código
 
@@ -71,13 +76,25 @@ Datos: `datos-prueba/` con `FECHA_SIMULADA = 2026-11-20` y `MULTA_POR_DIA = 5`. 
 | **Observación 02.** El aviso de rechazo se marcaba como enviado aunque el correo fallara | Sí → corregido: `Aviso_Enviado` solo se llena si el correo salió; si falla queda la observación, un `ERROR_CORREO` en Bitacora y se reintenta en la siguiente ejecución | `flujo/Procesamiento.js`, bloque `RECHAZADO` | [`5f4f4c8`](https://github.com/5ghyssp2jt-dev/integrador-caso-24/commit/5f4f4c83dc63a51d37696be349f8df92e06f83d1) |
 
 La observación «Interfaz y experiencia de usuario: mejorable» no se cambió a propósito: el proyecto **no pide** páginas ni interfaces (ver la fila de HTML de arriba). La biblioteca trabaja directo en Google Sheets y recibe correos.
-| *(Hallazgos del revisor)* | ___ | ___ | ___ |
+
+## 4.1 Correcciones a las observaciones del docente (11 de diciembre de 2026)
+
+| Observación del docente | Corrección | Commit |
+|---|---|---|
+| No detecta `ID_Prestamo` duplicado ni devolución posterior a hoy | Ambos casos quedan en `ERROR` con su motivo (T23, T24) | [`5f4f4c8`](https://github.com/5ghyssp2jt-dev/integrador-caso-24/commit/5f4f4c83dc63a51d37696be349f8df92e06f83d1) |
+| El rechazo se marcaba como avisado sin comprobar el correo | Solo se marca si el correo salió; si falla, se reintenta (T25) | [`5f4f4c8`](https://github.com/5ghyssp2jt-dev/integrador-caso-24/commit/5f4f4c83dc63a51d37696be349f8df92e06f83d1) |
+| El reporte mensual envía correo cada vez que se genera | Envío único por periodo, comprobado en la Bitacora (T28) | [`ed82ad0`](https://github.com/5ghyssp2jt-dev/integrador-caso-24/commit/ed82ad0d1d2aebbec7096ef427eca07cb846283b) |
+| Config admite cualquier número no negativo | Plazos y límite: enteros ≥ 1; multa ≥ 0 (T29) | [`360e9a4`](https://github.com/5ghyssp2jt-dev/integrador-caso-24/commit/360e9a41fb5b1b920bbf43f69fad6c63f16e32af) |
+| Cambio del cliente sin regla identificada (issue #8) | RF8: desbloqueo automático al devolver los libros atrasados (T26, T27; `6-flujo.md` sección 9) | [`489ea98`](https://github.com/5ghyssp2jt-dev/integrador-caso-24/commit/489ea9879919edae1f08262200700677d7fc1f92) |
+| Las capturas de Ejecuciones solo mostraban tipo Editor | Captura de 7 ejecuciones automáticas diarias (T30) | [`9364a4e`](https://github.com/5ghyssp2jt-dev/integrador-caso-24/commit/9364a4e) |
+| Correos de prueba visibles en capturas públicas | Correos tapados en Usuarios y Bitácora | [`8427734`](https://github.com/5ghyssp2jt-dev/integrador-caso-24/commit/8427734) |
+| Markdown, JSON y CSV sin versión o estándar en la ficha | GFM 0.29, RFC 8259 y RFC 4180 en `5-herramientas.md` | [`15e6be5`](https://github.com/5ghyssp2jt-dev/integrador-caso-24/commit/15e6be58ac6f4a22d42ee500636a35d9a0b15a99) |
 
 ## 5. Evidencias que se presentan
 
 - Capturas de la hoja `Prestamos` antes y después de ejecutar.
 - Captura de ⏰ *Activadores* con los 3 disparadores.
-- Captura de *Ejecuciones* (duración y que fueron disparadas por «Reloj» y «Editar»).
+- Captura de *Ejecuciones*: `evidencias/08-ejecuciones-automaticas.png` (7 ejecuciones «Basada en el tiempo» del 8 al 14 de diciembre) y `06-ejecuciones.png` (duración de la prueba).
 - Correos recibidos: recordatorio, bloqueo, rechazo, incidencias y reporte mensual con CSV.
 - Hoja `Bitacora` con las ejecuciones automáticas de días distintos.
 - Historial de commits de cada integrante y tablero de GitHub Projects con los 3 sprints.
