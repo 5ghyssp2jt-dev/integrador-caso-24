@@ -167,3 +167,21 @@ Los archivos de `flujo/` son exactamente los que corren en Apps Script (el edito
 | 1:15–1:35 | Hoja `Usuarios` (U003 bloqueado) y Gmail: recordatorio, bloqueo, rechazo, incidencias | «Carla acumuló 3 libros atrasados y su cuenta se bloqueó; su nuevo préstamo se rechazó. Los usuarios reciben el recordatorio un día antes.» |
 | 1:35–1:55 | Hoja `Reportes` y correo del reporte con CSV | «El día 1 el responsable recibe los libros más solicitados del mes.» |
 | 1:55–2:00 | Carpeta `flujo/` en GitHub | «Todo el código y la documentación están en GitHub. Gracias.» |
+
+## 9. Cambio solicitado por el cliente (revisión 2)
+
+**Lo que pidió la biblioteca.** Con la regla original, un usuario bloqueado por tener 3 libros atrasados se quedaba bloqueado aunque ya los hubiera devuelto, y el personal tenía que acordarse de reactivarlo a mano. El cliente pidió que **la cuenta se reactive sola en cuanto el usuario devuelva sus libros atrasados**.
+
+**Regla nueva (RF8).** En cada ejecución, después de contar los atrasos (paso 10), el flujo revisa a los usuarios `BLOQUEADO`:
+
+- Si el bloqueo lo puso el flujo (motivo «N libros atrasados: …») y el usuario ya no tiene ningún préstamo `ATRASADO`, pasa a `ACTIVO`, se borra la fecha de bloqueo y el motivo queda como «Desbloqueado el aaaa-mm-dd: devolvió sus libros atrasados».
+- El usuario recibe el correo «Tu cuenta de la Biblioteca Municipal fue reactivada» y el responsable lo ve en el resumen de incidencias del día.
+- La Bitacora registra un renglón `DESBLOQUEO`.
+- Un bloqueo que la biblioteca puso a mano (otro motivo, como U006) **no se toca**.
+- La multa de los días de retraso queda registrada en cada préstamo (`DEVUELTO_CON_RETRASO`).
+
+Las reglas obligatorias del caso no cambian: consulta 1 día, general 7 días, recordatorio un día antes, multa por día, bloqueo con 3 atrasados y reporte mensual.
+
+**Dónde está en el código:** `flujo/Procesamiento.js`, bloque «Cambio del cliente (RF8)» dentro de `ejecutarProcesamiento()`, y las funciones `esBloqueoPorAtrasos()` y `textoDesbloqueo()` (commit `489ea98`).
+
+**Cómo se probó:** pruebas T26 y T27 de `7-calidad.md`.
