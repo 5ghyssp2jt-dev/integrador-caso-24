@@ -4,6 +4,7 @@
  * Qué hace: pasos 2 a 10 del flujo. Lee los préstamos, identifica la categoría,
  * calcula vencimiento, detecta los que vencen mañana y manda el recordatorio,
  * detecta atrasos, calcula multas, cuenta atrasados por usuario y bloquea.
+ * Cambio del cliente (RF8): desbloquea solo al usuario que ya devolvió sus libros atrasados.
  * Se puede ejecutar muchas veces: nunca duplica recordatorios ni bloqueos.
  */
 
@@ -42,7 +43,7 @@ function ejecutarProcesamiento() {
   const tablaPrestamos = leerTabla(HOJAS.PRESTAMOS, COLUMNAS_PRESTAMOS);
 
   const resumen = { fecha: hoy, procesados: 0, porVencer: 0, recordatorios: 0, atrasados: 0,
-    multaAtrasos: 0, bloqueados: [], rechazados: 0, errores: 0 };
+    multaAtrasos: 0, bloqueados: [], desbloqueados: [], rechazados: 0, errores: 0 };
   const eventos = [];
 
   // Pasos 3, 4, 5, 7 y 8: evaluar cada préstamo (un ID repetido se marca como error)
@@ -76,11 +77,29 @@ function ejecutarProcesamiento() {
     }
   });
 
-  // Un usuario recién bloqueado no puede quedarse con préstamos registrados desde hoy
-  if (resumen.bloqueados.length) {
+  // Cambio del cliente (RF8): quien fue bloqueado por atrasos y ya devolvió esos libros se
+  // desbloquea solo. Un bloqueo puesto a mano por la biblioteca (otro motivo) no se toca.
+  tablaUsuarios.filas.forEach(function (usuario) {
+    const id = normalizarId(usuario.ID_Usuario);
+    if (!id || normalizarTexto(usuario.Estado) !== USUARIO_BLOQUEADO) return;
+    if (!esBloqueoPorAtrasos(usuario.Motivo_Bloqueo) || atrasadosPorUsuario[id]) return;
+    usuario.Estado = USUARIO_ACTIVO;
+    usuario.Fecha_Bloqueo = '';
+    usuario.Motivo_Bloqueo = 'Desbloqueado el ' + hoy + ': devolvió sus libros atrasados';
+    resumen.desbloqueados.push(id);
+    const aviso = enviarCorreo(usuario.Correo, 'Tu cuenta de la Biblioteca Municipal fue reactivada',
+      textoDesbloqueo(usuario));
+    eventos.push({ tipo: 'DESBLOQUEO', detalle: id + ' · ya no tiene libros atrasados' +
+      (aviso.ok ? '' : ' · aviso al usuario no enviado: ' + aviso.error) });
+  });
+
+  // Un usuario recién bloqueado no puede quedarse con préstamos registrados desde hoy,
+  // y uno recién desbloqueado ya puede recibir los que aún no se le habían rechazado
+  const cambiaron = resumen.bloqueados.concat(resumen.desbloqueados);
+  if (cambiaron.length) {
     tablaPrestamos.filas.forEach(function (p) {
       if (!filaVacia(p) && p.Estado !== ESTADOS.ERROR &&
-          resumen.bloqueados.indexOf(normalizarId(p.ID_Usuario)) !== -1) {
+          cambiaron.indexOf(normalizarId(p.ID_Usuario)) !== -1) {
         Object.assign(p, evaluarPrestamo(p, libros, usuarios, hoy, cfg));
       }
     });
@@ -140,9 +159,10 @@ function ejecutarProcesamiento() {
   });
 
   // Aviso al responsable solo cuando hay algo nuevo que atender
-  if (resumen.bloqueados.length || incidencias.rechazos.length || incidencias.errores.length) {
+  if (resumen.bloqueados.length || resumen.desbloqueados.length ||
+      incidencias.rechazos.length || incidencias.errores.length) {
     enviarCorreo(cfg.correoResponsable, 'Biblioteca · incidencias del ' + hoy,
-      textoIncidencias(hoy, resumen.bloqueados, usuarios, incidencias));
+      textoIncidencias(hoy, resumen, usuarios, incidencias));
   }
 
   // Guardar resultados (solo columnas calculadas y estado de usuarios)
@@ -266,11 +286,27 @@ function textoBloqueo(usuario, lista, filas, libros) {
     'Mientras tu cuenta esté bloqueada no podrás recibir nuevos préstamos.\n\nBiblioteca Municipal';
 }
 
-function textoIncidencias(hoy, bloqueados, usuarios, inc) {
+/** Un bloqueo puesto por el flujo dice «N libros atrasados: …»; los puestos a mano dicen otra cosa. */
+function esBloqueoPorAtrasos(motivo) {
+  return /^\d+ libros atrasados/.test(String(motivo || '').trim());
+}
+
+function textoDesbloqueo(usuario) {
+  return 'Hola ' + usuario.Nombre + ':\n\n' +
+    'Ya no tienes libros atrasados, así que tu cuenta fue reactivada y puedes volver a pedir préstamos.\n' +
+    'Si te quedó alguna multa por los días de retraso, puedes consultarla en la biblioteca.\n\nBiblioteca Municipal';
+}
+
+function textoIncidencias(hoy, resumen, usuarios, inc) {
   const partes = ['Resumen automático del ' + hoy + '.', ''];
-  if (bloqueados.length) {
+  if (resumen.bloqueados.length) {
     partes.push('Usuarios bloqueados hoy:');
-    bloqueados.forEach(function (id) { partes.push('  - ' + id + ' ' + usuarios[id].Nombre + ' · ' + usuarios[id].Motivo_Bloqueo); });
+    resumen.bloqueados.forEach(function (id) { partes.push('  - ' + id + ' ' + usuarios[id].Nombre + ' · ' + usuarios[id].Motivo_Bloqueo); });
+    partes.push('');
+  }
+  if (resumen.desbloqueados.length) {
+    partes.push('Usuarios desbloqueados hoy (ya devolvieron sus libros atrasados):');
+    resumen.desbloqueados.forEach(function (id) { partes.push('  - ' + id + ' ' + usuarios[id].Nombre); });
     partes.push('');
   }
   if (inc.rechazos.length) { partes.push('Préstamos rechazados (usuario bloqueado):'); inc.rechazos.forEach(function (r) { partes.push('  - ' + r); }); partes.push(''); }
