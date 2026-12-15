@@ -184,6 +184,7 @@ Ningún requisito queda sin caso de uso y ninguna clase queda sin requisito. Los
 | RF5 Rechazar préstamo de bloqueado | CU8 | Usuario, Prestamo | 10. Bloquear (re-evaluación) | `evaluarPrestamo()` |
 | RF6 Reporte mensual | CU9 | ReporteMensual, Notificador | 11. Generar reporte · 12. Enviar al responsable | `generarReporteMensual()`, `calcularRanking()` |
 | RF7 Validar registros con errores | CU3, CU10 | Prestamo, Bitacora, Notificador | 2. Leer registros (validación) | `evaluarPrestamo()`, `aFechaTexto()`, `registrarBitacora()` |
+| RF8 Desbloqueo automático (cambio del cliente) | CU7 | Usuario, ProcesadorPrestamos, Notificador | 10. Bloquear / desbloquear usuario | `ejecutarProcesamiento()`, `esBloqueoPorAtrasos()`, `textoDesbloqueo()` |
 | RNF1 Autonomía en la nube | Todos | Disparadores | 1. Disparador | `instalarDisparadores()`, `alEditarPrestamos()` |
 | RNF2 Desempeño | Todos | ProcesadorPrestamos | 2 a 10 | lectura y escritura por columnas completas (`leerTabla()`, `escribirColumnas()`) |
 | RNF3 Seguridad y privacidad | Todos | Configuracion | Todos | `leerConfig()` (correo y reglas fuera del código), `.gitignore` |
