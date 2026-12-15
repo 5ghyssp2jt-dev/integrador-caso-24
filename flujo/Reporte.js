@@ -3,7 +3,8 @@
  * Archivo: Reporte.js
  * Qué hace: pasos 11 y 12. Cuenta los préstamos del mes por libro, arma el
  * ranking de los más solicitados, lo guarda en la hoja «Reportes» y lo envía
- * al responsable con un CSV adjunto.
+ * al responsable con un CSV adjunto. El correo de cada mes se envía una sola vez,
+ * aunque el reporte se vuelva a generar (la hoja sí se actualiza).
  */
 
 /** Lo llama el disparador mensual (día 1): reporta el mes que acaba de terminar. */
@@ -41,10 +42,25 @@ function generarReporteMensual(anio, mes) {
   })).join('\n');
   const adjunto = Utilities.newBlob(csv, 'text/csv', 'reporte-mas-solicitados-' + periodo + '.csv');
 
+  // Envío único por periodo: si la Bitacora ya registra el envío de este mes, solo se actualiza la hoja
+  if (reporteYaEnviado(periodo)) {
+    registrarBitacora([{ tipo: 'REPORTE_MENSUAL', detalle: periodo + ' · ' + top.length + ' libros · total ' + total +
+      ' · hoja actualizada; el correo de este periodo ya se había enviado' }]);
+    return { periodo: periodo, total: total, ranking: top, enviado: false, yaEnviado: true };
+  }
   const envio = enviarCorreo(cfg.correoResponsable, 'Biblioteca · libros más solicitados ' + periodo, cuerpo, adjunto);
   registrarBitacora([{ tipo: 'REPORTE_MENSUAL', detalle: periodo + ' · ' + top.length + ' libros · total ' + total +
     (envio.ok ? ' · enviado a ' + cfg.correoResponsable : ' · NO enviado: ' + envio.error) }]);
   return { periodo: periodo, total: total, ranking: top, enviado: envio.ok };
+}
+
+/** ¿La Bitacora ya tiene un envío exitoso del reporte de este periodo? */
+function reporteYaEnviado(periodo) {
+  return obtenerHoja(HOJAS.BITACORA).getDataRange().getValues().slice(1).some(function (f) {
+    const detalle = String(f[2] || '');
+    return String(f[1]) === 'REPORTE_MENSUAL' && detalle.indexOf(periodo + ' ') === 0 &&
+      detalle.indexOf(' · enviado a ') !== -1;
+  });
 }
 
 /**
