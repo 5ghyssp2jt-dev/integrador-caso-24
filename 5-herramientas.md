@@ -50,9 +50,9 @@ Gana con 73 de 75 puntos. Además es la que el catálogo marca como útil para e
 | MailApp (Gmail) | Servicio o API | Servicio integrado de Apps Script, sin versión | Envía recordatorios, avisos de bloqueo y rechazo, incidencias y reporte mensual | Bot de Telegram: los usuarios de la biblioteca no necesariamente tienen Telegram; el correo sí |
 | Disparadores de Apps Script (ScriptApp) | Servicio o API | Servicio integrado, sin versión | Disparan el flujo: al editar la hoja, diario 7:00 y mensual día 1 | Google Forms como disparador: agrega una pieza más sin necesidad, el personal ya captura en la hoja |
 | GitHub | Servicio o API | Servicio web sin número de versión pública (los archivos se suben desde la página, sin Git local) | Repositorio, tablero de 3 sprints, issues y respaldo del código | GitLab: el docente revisa en GitHub. clasp: no fue necesario, el código se copió del editor de Apps Script |
-| Markdown | Formato de datos | — | Todos los archivos `.md` del repositorio (README y misiones) | Documento de Word: el docente pide que todo viva en GitHub |
-| JSON | Formato de datos | — | `appsscript.json`: manifiesto con zona horaria y versión del entorno | — |
-| CSV | Formato de datos | — | Datos de prueba para importar a Sheets y adjunto del reporte mensual | XLSX: CSV se abre en cualquier programa y se revisa en GitHub |
+| Markdown | Formato de datos | **GitHub Flavored Markdown** (especificación GFM 0.29, basada en CommonMark 0.29) | Todos los archivos `.md` del repositorio (README y misiones) | Documento de Word: el docente pide que todo viva en GitHub |
+| JSON | Formato de datos | **RFC 8259** (ECMA-404, 2.ª edición) | `appsscript.json`: manifiesto con zona horaria y versión del entorno | — |
+| CSV | Formato de datos | **RFC 4180**, codificación UTF-8, separador coma | Datos de prueba para importar a Sheets y adjunto del reporte mensual | XLSX: CSV se abre en cualquier programa y se revisa en GitHub |
 | Mermaid | Formato de datos | **v12.3.0** (la que usa GitHub; comprobada con un bloque ` ```mermaid ` que contiene la palabra `info`) | Diagramas de casos de uso, clases y flujo | Imágenes de draw.io: no se pueden revisar línea por línea en GitHub |
 
 > **Cómo se comprobaron las versiones (no se copiaron de internet):** en el editor de Apps Script, ⚙️ **Configuración del proyecto** muestra que usa el entorno V8 y la zona horaria de Ciudad de México, y el archivo `flujo/appsscript.json` lo deja fijado en el repositorio. La versión de Mermaid se obtuvo escribiendo un bloque `info` en GitHub (7 de diciembre de 2026).
