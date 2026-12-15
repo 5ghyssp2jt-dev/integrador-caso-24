@@ -41,10 +41,13 @@ function leerConfig() {
     if (clave) crudo[clave] = fila[1];
   });
 
-  function numero(clave) {
+  // minimo = 1 para plazos y límite (un 0 dejaría sin sentido la regla del caso); 0 solo para la multa
+  function numero(clave, minimo, entero) {
     const n = Number(crudo[clave]);
-    if (crudo[clave] === '' || crudo[clave] === undefined || !isFinite(n) || n < 0) {
-      throw new Error('Config: «' + clave + '» debe ser un número mayor o igual a 0');
+    if (crudo[clave] === '' || crudo[clave] === undefined || !isFinite(n) || n < minimo ||
+        (entero && Math.floor(n) !== n)) {
+      throw new Error('Config: «' + clave + '» debe ser un número ' + (entero ? 'entero ' : '') +
+        'mayor o igual a ' + minimo);
     }
     return n;
   }
@@ -59,10 +62,10 @@ function leerConfig() {
   }
 
   return {
-    diasConsulta: numero('DIAS_CONSULTA'),
-    diasGeneral: numero('DIAS_GENERAL'),
-    multaPorDia: numero('MULTA_POR_DIA'),
-    limiteAtrasos: numero('LIMITE_ATRASOS'),
+    diasConsulta: numero('DIAS_CONSULTA', 1, true),   // regla del caso: 1
+    diasGeneral: numero('DIAS_GENERAL', 1, true),     // regla del caso: 7
+    multaPorDia: numero('MULTA_POR_DIA', 0, false),
+    limiteAtrasos: numero('LIMITE_ATRASOS', 1, true), // regla del caso: 3
     correoResponsable: correo,
     fechaSimulada: fechaSimulada
   };
